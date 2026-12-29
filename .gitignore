@@ -1,0 +1,24 @@
+# Only tracked project paths belong in this repository.
+*
+!/vvl/
+!/.gitattributes
+!/.gitignore
+!/AUTHORS.md
+!/CONTRIBUTING.md
+!/LICENSE
+!/NOTICE.md
+!/README.md
+!/SECURITY.md
+!/THIRD_PARTY.md
+!/test_dyno.py
+!/test_vvl.py
+!/vvl/__init__.py
+!/vvl/__main__.py
+!/vvl/bench.py
+!/vvl/dyno.py
+!/vvl/gui.py
+!/vvl/logs.py
+!/vvl/model.py
+!/vvl/signals.py
+!/vvl/store.py
+!/vvl/workflow.py
