@@ -37,7 +37,7 @@ SWAP=dict(zip(CAM,[224,230,.580,.590,112,108]))
 def defaults(fields):return {k:v[0] for k,v in fields.items()}
 def table(unit,scale,lo,hi,values,axis='kPa'):
     return dict(unit=unit,scale=scale,min=lo,max=hi,axis=axis,
-                x=RPM if axis=='rpm' else LOAD,y=LOAD if axis=='rpm' else [],
+                x=list(RPM if axis=='rpm' else LOAD),y=list(LOAD) if axis=='rpm' else [],
                 raw=[round(v/scale) for v in values])
 def stock():
     return dict(schema='vvl/1',vehicle='Fictional LQ9-style • 317 • V8',box='4L80E',

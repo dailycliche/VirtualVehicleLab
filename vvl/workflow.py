@@ -6,18 +6,36 @@
 from .store import *
 from .logs import *
 from .bench import *
-def record_log(project,i,raw,synthetic_source=False,**kw):
+
+
+def record_log(project,i,raw,synthetic_source=False,*,allow_repeat=False,repeat_from=None,**kw):
     log=parse(raw,**kw)
     log['origin']='synthetic external-style' if synthetic_source else 'user supplied, unverified'
-    j=project.save('log',log,i,raw)
-    return analyze(project,i,j)
-def analyze(project,i,j):
-    d=project.get(i);log=project.get(j)
+    return _analysis(project,i,log,raw,None,allow_repeat,repeat_from)
+
+
+def analyze(project,i,j,*,allow_repeat=False,repeat_from=None):
+    return _analysis(project,i,project.get(j),None,j,allow_repeat,repeat_from)
+
+
+def _analysis(project,i,log,raw,existing,allow_repeat,repeat_from):
+    d=project.get(i)
     before=compare(d,log)
-    first=project.save('comparison',dict(before,log=j),i)
     after=compare(d,log,before['fit']['mean'])
-    project.save('bias hypothesis',dict(after,log=j,comparison=first),i)
-    return j,before,after
+    def prepare(first):
+        batch=[]
+        j=existing
+        if j is None:
+            j=first
+            batch.append(('log',log,i,raw))
+        comparison=first+len(batch)
+        batch.append(('comparison',dict(before,log=j),i,None))
+        batch.append(('bias hypothesis',dict(after,log=j,comparison=comparison),i,None))
+        return batch
+    start=project._group(3 if existing is None else 2,prepare,allow_repeat=allow_repeat,repeat_from=repeat_from)
+    return existing if existing is not None else start,before,after
+
+
 def matrix(project,ids,s):
     return [(i,*project.simulate(i,s)) for i in ids]
 def demo(root):

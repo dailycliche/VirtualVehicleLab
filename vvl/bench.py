@@ -24,6 +24,7 @@ class Bus:
         self.queue=[];self.last={};self.events=[];self.seq=0;self.now=0
     def send(self,key,x,at,producer,consumer,unit,ttl,delay=0,source='script',forced=True):
         check(type(at)==type(delay)==type(ttl)==int and at>=self.now and delay>=0 and ttl>0 and math.isfinite(x) and self.seq<20000,'bus limit')
+        check(at+delay<=3600000,'delivery after maximum bus time')
         s=dict(schema='signal/1',name=key,raw=x,unit=unit,scale=1,offset=0,encoding='number',
             producer=producer,consumer=consumer,ms=at,source=source,forced=forced,ttl=ttl,valid_range=None)
         heapq.heappush(self.queue,(at+delay,self.seq,s));self.seq+=1
@@ -53,6 +54,7 @@ class Gateway:
         self.routes=dict(routes)
     def forward(self,bus,t,source,key):
         check((source,key) in self.routes,'unsupported route')
+        check(type(t) is int and t==bus.now,'step bus to forwarding time first')
         value,state=bus.receive(source,key)
         if state!='valid':return state
         record=bus.last[source,key]

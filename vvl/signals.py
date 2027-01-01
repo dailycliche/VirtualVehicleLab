@@ -24,7 +24,15 @@ CONTRACT={
 'slip_rpm':('rpm','converter','TCM',0,16000),'lock':('boolean','converter','TCM',0,1),
 'ATF_C':('deg C','converter','recorder',-50,250),'km_h':('km/h','plant','recorder',0,450),
 'accel':('m/s^2','plant','recorder',-20,15)}
-def contract(s,rows,dt):
+def contract(s, rows, dt):
+    from .model import SCENARIOS
+    check(isinstance(s, str) and s in SCENARIOS and type(dt) is int and dt in (25, 50, 100),
+          'scenario / step')
+    check(isinstance(rows, (list, tuple)) and len(rows) * dt == SCENARIOS[s] * 1000,
+          'incomplete scenario trace')
+    driving = s in ('Acceleration', 'Cruise', 'Decel')
+    drive_only = {'clutch_fill','reduce','torque_seen','converter_heat','wheel_kW',
+                  'gear','gear_cmd','output_rpm','input_rpm','slip_rpm','lock','ATF_C','km_h','accel'}
     forced={'pedal_pct'}
     if s in ('Load','Dyno'):forced.update(['rpm','map_kPa','throttle_pct'])
     definitions={}
@@ -35,8 +43,18 @@ def contract(s,rows,dt):
             encoding='boolean' if key in ('lock','reduce') else 'number',valid_range=[lo,hi],max_age_ms=dt,age_ms=0,
             expires='next tick',validity='null missing, otherwise range checked')
     for i,r in enumerate(rows):
-        check(r['ms']==i*dt and r.keys()==CONTRACT.keys(),'trace contract')
+        check(type(r) is dict and r.keys() == CONTRACT.keys() and
+              type(r['ms']) is int and r['ms'] == i * dt, 'trace contract')
         for k,x in r.items():
-            if x is not None and not CONTRACT[k][3]<=x<=CONTRACT[k][4]:faults.append([i,k,'out of range'])
+            if x is None:
+                if (k in drive_only and not driving) or (k == 'torque_seen' and i == 0):
+                    continue
+                faults.append([i, k, 'missing sample'])
+            elif k in ('lock', 'reduce') and type(x) is not bool:
+                faults.append([i, k, 'invalid boolean'])
+            elif k not in ('lock', 'reduce') and type(x) not in (float, int):
+                faults.append([i, k, 'invalid number'])
+            elif not CONTRACT[k][3] <= x <= CONTRACT[k][4]:
+                faults.append([i, k, 'out of range'])
     return definitions,faults
 

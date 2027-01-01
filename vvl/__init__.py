@@ -3,4 +3,4 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # SPDX-License-Identifier: MPL-2.0
 
-VERSION='1.0.1.dev1'
+VERSION='1.0.1.dev2'

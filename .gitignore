@@ -22,3 +22,9 @@
 !/vvl/signals.py
 !/vvl/store.py
 !/vvl/workflow.py
+!/test_clock.py
+!/test_guard.py
+!/test_import_controls.py
+!/test_lab_guard.py
+!/test_recovery.py
+!/test_vvl_candidate.py
