@@ -1,5 +1,5 @@
-# Reporting a concern
+# Report a vulnerability
 
-Use private GitHub vulnerability reporting if available. Otherwise contact the maintainer through an existing private channel to arrange a confidential report. Do not post sensitive details in issues. Include the affected version, environment, expected behavior and a minimal synthetic example.
+Please keep details out of public issues. Use GitHub’s private vulnerability reporting option if available, or contact LSxHunter (@dailycliche) through an existing private channel.
 
-Keep original inputs, project data and local paths private. Review code before running it. Use a separate working directory and preserve your original files.
+Include the version, operating system, expected result and smallest generated example that reproduces the problem. Remove local paths and identifying information. Keep original files, logs and project data private.

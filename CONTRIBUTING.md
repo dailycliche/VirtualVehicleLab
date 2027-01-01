@@ -1,8 +1,10 @@
-# Review guide
+# Contributing to Virtual Vehicle Lab
 
-Use generated inputs. State the scenario, model version, revision and units. Include an unchanged control and an invalid case. Keep physical measurements and independent reference results separate from synthetic regressions.
+Start with a new project. Record the revision, scenario and units so another person can repeat the run. For a model change, show the same run before and after the edit. Include a case that should stay unchanged.
 
-Run python -B -m unittest -v in a disposable copy. Verify that a new demo project opens, revisions remain distinct, changing the displayed scenario preserves history and a modified source object is rejected. Review the archive against the explicit file list before any future sharing. Keep the history of local research out of the source export.
+Run `python -B -m unittest -v` from the repository root on Windows with Python 3.11 and Tk. The suite uses temporary folders and opens hidden windows. For changes to the plot, open the README demo and check that **Saved dyno** restores runs 6, 7 and 8.
+
+Use small generated inputs in tests. Keep project histories, imported logs and binaries out of Git.
 
 ## Contribution terms
 
